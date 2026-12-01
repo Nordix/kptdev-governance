@@ -14,11 +14,9 @@ Pre-releases use the form `vX.Y.Z-pre.<N>`, where `<N>` is an integer that
 increases by one for each successive pre-release, starting at `1` (matching the
 pattern `v1.2.3-pre.[0-9]+`). For example: `v1.2.3-pre.1`, `v1.2.3-pre.2`.
 
-- `-pre.<N>` is the single, canonical identifier the kpt project uses to mark a
-  pre-release.
-- A pre-release publishes its own immutable version tag (e.g. `v1.2.3-pre.1`)
-  and MUST NOT move the mutable `stable`, floating `vX.Y` / `vX`, or `latest`
-  tags (see below).
+`-pre.<N>` is the single, canonical identifier the kpt project uses to mark a
+pre-release. A pre-release publishes its own tag, and never moves the `stable`,
+`latest`, or floating tags (see [Release Tag Conventions](#release-tag-conventions)).
 
 ## Floating Tags
 
@@ -32,10 +30,9 @@ We support abbreviated SemVer tags as floating tags:
   For example, `v1` initially points to `v1.2.0`. After `v1.3.0` is released,
   `v1` is updated to point to `v1.3.0`.
 
-These floating tags apply to container images and CLI binaries. They track only
-non-prerelease releases and are never moved to a pre-release (see
-[Pre-release Versions](#pre-release-versions)). If Go modules are published,
-they use fully specified versions (`vX.Y.Z`) and do not use floating tags.
+Floating tags apply to container images and CLI binaries, and track only
+non-prerelease releases. Go modules use fully specified versions only and do not
+use floating tags.
 
 ## Latest Tag
 
@@ -50,26 +47,11 @@ The `stable` tag is supported on all container images and points to the most
 recent non-prerelease release. It is updated on every GitHub Release that is
 not marked as a pre-release.
 
-- Pre-releases (`vX.Y.Z-pre.<N>`, e.g. `v1.2.3-pre.1`; see
-  [Pre-release Versions](#pre-release-versions)) publish their own immutable
-  version tag including the pre-release identifier (e.g. `v1.2.3-pre.1`, not
-  `v1.2.3`). The automated release process MUST NOT move the `stable` tag for a
-  pre-release.
 - If a repository has not yet published any non-prerelease release, `stable` is
   not published until the first such release exists.
 - `stable` normally follows the latest release automatically. Re-pointing
   `stable` to an older release is a manual, permission-gated action performed by
   a maintainer.
-
-Unlike immutable `vX.Y.Z` tags, `stable` is mutable and moves forward with each
-new non-prerelease release. Pin the full `vX.Y.Z` version for reproducible
-builds.
-
-### Scope: images and binaries
-
-The mutable `latest` and `stable` tags apply to container images. CLI binaries
-and other release archives continue to use immutable `vX.Y.Z` tags and the
-floating `vX.Y` / `vX` tags.
 
 ## Breaking Changes
 
@@ -83,7 +65,7 @@ documented behaviour of a published Go module (for example `github.com/kptdev/kp
 the krm-functions-sdk `go/fn` module, or porch's `api` module).
 
 Within a v1+ major version, a Go API breaking change MAY ship in a minor release.
-Because Go's import path does not change in that case, the following MUST hold for
+Because the import path does not change in that case, the following MUST hold for
 such a release:
 
 - The release notes list each breaking change, with the identifier affected and the
@@ -110,35 +92,29 @@ notes requirement as above. For v0.x, the minor rules in this document apply.
 
 For versions v1.0.0 and later:
 
-- **Major version bump**: breaking changes to a Go API that require a Go module
-  import path change (e.g. `module/v2`), and any other breaking change that the
-  project decides needs a new major version.
+- **Major version bump**: breaking changes to a Go API that need a new import path
+  (see [Go Code](#go-code)), and any other breaking change that the project decides
+  needs a new major version.
 - **Minor version bump**: new features and improvements. It MAY contain breaking
   changes, as described in [Breaking Changes](#breaking-changes).
-- **Patch version bump**: bug fixes, security fixes, and dependency-only changes
-  (see [Patch Releases](#patch-releases)). A patch MUST NOT add new features.
+- **Patch version bump**: as described in [Patch Releases](#patch-releases).
 
 For pre v1.0.0 versions (major version is always `0`):
 
-- **Minor version bump**: may contain breaking changes. SemVer allows breaking
-  changes at any time before v1.0.0. Additionally, Go modules require major
-  versions v2+ to use a different import path (for example, `module/v2`). While
-  a major version bump is the conventional way to signal a breaking change for
-  stable (v1+) APIs, bumping from v0 to v1 would indicate that the API is now
-  stable, which we are not yet ready to do. Therefore, during the v0.x phase,
-  breaking changes are communicated through minor version bumps instead.
-- **Patch version bump**: bug fixes, security fixes, and dependency-only changes
-  (see [Patch Releases](#patch-releases)). A patch MUST NOT add new features.
+- **Minor version bump**: may contain breaking changes. Breaking changes are
+  communicated through minor version bumps during the v0.x phase, because bumping to
+  v1 would indicate that the API is stable, which we are not yet ready to do.
+- **Patch version bump**: as described in [Patch Releases](#patch-releases).
 
-Pre-release versions (`vX.Y.Z-pre.<N>`, e.g. `v1.0.0-pre.1`) are unstable and
-may contain breaking changes between any two releases.
+Pre-release versions are unstable and may contain breaking changes between any two
+releases.
 
 ## Patch Releases
 
-A patch release contains bug fixes, security fixes, and dependency updates that do not
-change behaviour. It contains no new features. A feature that is backward compatible
-belongs in a minor release. Pre-releases are the exception: a pre-release MAY contain
-feature changes.
+A patch release contains bug fixes, security fixes, and dependency-only changes
+(see [Dependency-Only Changes](#dependency-only-changes)) that do not change behaviour.
+A patch release adds no new features. A backward-compatible feature belongs in a minor
+release. Pre-releases are the exception: a pre-release MAY contain feature changes.
 
 ## Dependency-Only Changes
 
@@ -192,8 +168,10 @@ release of one lock-step module does not require a release of any other.
 Independent modules are versioned on their own, with no shared numbers.
 
 Each repository's release documentation names its lock-step modules. In the kpt
-repository, `api`, the root module, and `cli` are lock-step. In `krm-functions-catalog`,
-the function modules are independent.
+repository, `api`, the root module, and `cli` are lock-step. In the porch repository,
+`api` and the root module are lock-step. In `krm-functions-catalog`, the function
+modules are independent. `krm-functions-sdk` publishes a single module (`go/fn`), so
+the lock-step and independent distinction does not apply to it.
 
 Each release of a repository with lock-step modules MUST state the version users see,
 which is the CLI's version, and list the version of each lock-step module.
@@ -202,19 +180,21 @@ which is the CLI's version, and list the version of each lock-step module.
 
 These rules apply to every tag a repository publishes.
 
-- A release tag is `<prefix><version>`, where `<version>` is `vX.Y.Z` or
-  `vX.Y.Z-pre.<N>`. The prefix is the module's directory for a nested Go module,
-  and empty for the root module and for container images. See
+- A release tag is `<prefix><version>`, where `<version>` is a version as defined in
+  this document. The prefix is the module's directory for a nested Go module, and
+  empty for the root module and for container images. See
   [Go Module Tags](#go-module-tags).
+- The root of a repository that has no Go module at its root is not a Go module, so
+  no root tag is published for it. This applies to `krm-functions-catalog` and
+  `krm-functions-sdk`.
 - A repository publishes one tag per module version. It MUST NOT publish two tags
   for the same module version, for example `functions/go/<name>/vX.Y.Z` and
   `<name>/vX.Y.Z`.
-- A `vX.Y.Z` tag, once published, MUST NOT be moved or deleted. A fix is a new
-  version. The exception is the extreme case in [Semantic Versioning](#semantic-versioning-semver).
-- A pre-release tag, once published, MUST NOT be reused for a different commit.
-- The only tags that move are `latest`, `stable`, and the floating `vX.Y` and `vX`
-  tags, and only for the artifacts that [Floating Tags](#floating-tags) and
-  [Stable Tag](#stable-tag) name.
+- A published `vX.Y.Z` or pre-release tag MUST NOT be moved, reused, or deleted. A fix
+  is a new version. The exception is the extreme case in
+  [Semantic Versioning](#semantic-versioning-semver).
+- The only tags that move are `latest`, `stable`, and the floating tags, for the
+  artifacts that [Floating Tags](#floating-tags) and [Stable Tag](#stable-tag) name.
 - Release tags are created by the release process, not by hand.
 
 ### kpt repository
@@ -223,33 +203,27 @@ These rules apply to every tag a repository publishes.
 - `vX.Y.Z` is the kpt root library.
 - `cli/vX.Y.Z` is the kpt CLI. Its version is the version users see.
 
-The three modules are lock-step, so they share major and minor versions. Their patch
-numbers may differ.
+The three modules are lock-step (see [Multi-Module Repositories](#multi-module-repositories)).
 
 ### krm-functions-catalog
 
 - Functions: `functions/go/<name>/vX.Y.Z`.
 
-The repository has no root module, so it publishes no root `vX.Y.Z` tag. Each function
-is versioned independently. Existing tags in other forms, such as `<name>/vX.Y.Z`,
-remain in place because published tags are not moved or deleted. No new tags are
-created in those forms.
+Each function is versioned independently. Tags in other forms, such as
+`<name>/vX.Y.Z`, remain in place.
 
 ### krm-functions-sdk repository
 
 - `go/fn/vX.Y.Z` is the SDK's `fn` module.
-
-The repository has no root module, so it publishes no root `vX.Y.Z` tag. Existing root
-tags remain in place because published tags are not moved or deleted.
 
 ### porch repository
 
 - `api/vX.Y.Z` is the porch API module.
 - `vX.Y.Z` is the porch root module.
 
-Porch tags from earlier version lines, such as `v3.x.y` and `v4.x.y`, remain in place
-because published tags are not moved or deleted. No new tags are created on those
-lines.
+The two modules are lock-step (see [Multi-Module Repositories](#multi-module-repositories)).
+Earlier porch version lines, such as `v3.x.y` and `v4.x.y`, are not used for new
+releases.
 
 ## Go Module Tags
 
@@ -288,8 +262,7 @@ stable release that it can require.
 ## Release Artifacts
 
 Each released Go module has a git tag. A module MAY have a GitHub Release object, but
-the presence of a Release object is not required. Container images and CLI binaries
-follow the floating and `stable` tag rules above.
+the presence of a Release object is not required.
 
 ## Deprecation and Removal
 
@@ -301,12 +274,13 @@ release. Removal is a breaking change under the rules above.
 
 Each catalog function is versioned independently. A change to one function's output
 is breaking for that function only, and its version follows the rules above. The
-floating `vX.Y` and `vX` tags and `latest` and `stable` apply to each function's image,
-not to the repository.
+floating tags and `latest` and `stable` apply to each function's image, not to the
+repository.
 
 ## Enforcement
 
-The release process enforces this policy.
+The release process enforces this policy. The release process is documented in
+[RELEASING.md](RELEASING.md).
 
 ## Compatibility with Kubernetes
 
@@ -324,10 +298,6 @@ process. A minor version is dropped when upstream Kubernetes no longer supports 
 
 - Pin the full semantic version (`vX.Y.Z`) in CI and production for
   deterministic, reproducible builds.
-- Use floating tags (`vX.Y`, `vX`) when you want to automatically receive
-  security and bug fixes with less maintenance overhead.
-- Avoid using the `latest` (development) tag in production; prefer `stable` or a
-  pinned `vX.Y.Z` version.
 - Read release notes before upgrading, especially across minor versions.
 
 [^1]: In standard semantic versioning, minor versions cannot contain breaking changes.
