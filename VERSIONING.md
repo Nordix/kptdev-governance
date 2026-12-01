@@ -71,8 +71,8 @@ such a release:
 - The release notes list each breaking change, with the identifier affected and the
   replacement, if any.
 - Dependent modules in this project that import the changed module are updated and
-  tested against it before the release is tagged. The bump changes must be merged,
-  or ready to merge, before the tag exists.
+  tested against it before the release is tagged. The bump changes must be merged
+  before the tag exists.
 - The change is announced in the release notes as breaking, not as a feature.
 
 A Go API breaking change MUST be preceded by a deprecation in an earlier minor
