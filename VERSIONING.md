@@ -60,9 +60,18 @@ It has two kinds, and they follow different rules.
 
 ### Go APIs (published Go modules)
 
-A Go API breaking change is a change to an exported identifier, a signature, or
-documented behaviour of a published Go module (for example `github.com/kptdev/kpt/api`,
-the krm-functions-sdk `go/fn` module, or porch's `api` module).
+A Go API breaking change is one that stops existing consumer code from compiling, or
+changes documented behaviour that existing consumers rely on, in a published Go module
+(for example `github.com/kptdev/kpt/api`, the krm-functions-sdk `go/fn` module, or
+porch's `api` module). It includes:
+
+- removing or renaming an exported identifier,
+- changing the signature of an exported function, method, or type,
+- adding a method to an interface that consumers implement, and
+- changing documented behaviour that consumers rely on.
+
+Adding an exported identifier is not breaking. Adding a method to a type that consumers
+do not implement is not breaking either.
 
 Within a v1+ major version, a Go API breaking change MAY ship in a minor release.
 Because the import path does not change in that case, the following MUST hold for
@@ -245,19 +254,21 @@ at tagged versions.
 
 ## Released Modules
 
-A released Go module MUST NOT require:
+A Go module in any release, including a pre-release, MUST NOT require a pseudo-version
+of any project module.
 
-- a pre-release version of any project module, or
-- a pseudo-version of any project module.
+A final (non-pre-release) Go module MUST NOT require a pre-release version of any
+project module. A pre-release MAY require a pre-release of a project module, so that
+candidates in the same lock-step release can be tested together.
 
-Pre-releases may be used on `main` and in testing. The release process must reject
-any released module that breaks this rule.
+The release process must reject any release that breaks these rules.
 
 ## Cross-Repository Releases
 
-Modules in different repositories are released in dependency order. A release that
-depends on another repository's module MUST NOT be tagged until that module has a
-stable release that it can require.
+Modules in different repositories are released in dependency order. A final release that
+depends on another repository's module MUST NOT be tagged until that module has a final
+release that it can require. A pre-release MAY depend on a pre-release of that module,
+but MUST NOT depend on a pseudo-version of it.
 
 ## Release Artifacts
 
