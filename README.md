@@ -29,7 +29,7 @@ approvers should not be from the same company. Each PR should have at least 2 ap
 
 ## Release handling
 
-Release handling is described in the [release handling document](release-handling.md)
+Release handling is described in [RELEASING.md](RELEASING.md)
 
 ## Repository settings
 
