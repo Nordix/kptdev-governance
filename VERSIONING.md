@@ -127,17 +127,18 @@ For pre v1.0.0 versions (major version is always `0`):
   stable (v1+) APIs, bumping from v0 to v1 would indicate that the API is now
   stable, which we are not yet ready to do. Therefore, during the v0.x phase,
   breaking changes are communicated through minor version bumps instead.
-- **Patch version bump**: bug fixes, security fixes, and backward-compatible
-  features.
+- **Patch version bump**: bug fixes, security fixes, and dependency-only changes
+  (see [Patch Releases](#patch-releases)). A patch MUST NOT add new features.
 
-Pre-release versions (`vX.Y.Z-pre.<N>`, e.g. `v1.0.0-pre.0`) are unstable and
+Pre-release versions (`vX.Y.Z-pre.<N>`, e.g. `v1.0.0-pre.1`) are unstable and
 may contain breaking changes between any two releases.
 
 ## Patch Releases
 
 A patch release contains bug fixes, security fixes, and dependency updates that do not
 change behaviour. It contains no new features. A feature that is backward compatible
-belongs in a minor release.
+belongs in a minor release. Pre-releases are the exception: a pre-release MAY contain
+feature changes.
 
 ## Dependency-Only Changes
 
@@ -164,7 +165,8 @@ A change that breaks one of them is a breaking change, and it follows the
 
 ### Go Code
 
-- The behaviour of exported Go APIs MUST NOT change within a major version.
+- The behaviour of exported Go APIs MUST NOT change within a major version, except as
+  permitted for Go APIs in [Breaking Changes](#breaking-changes).
 
 The Go rule exists because of how Go resolves module versions. A module's major
 version is part of its import path, so `github.com/kptdev/kpt/api` stays the same
@@ -263,6 +265,8 @@ the version after the prefix follows this document:
 | kpt CLI | `cli/` | `cli/v1.2.0` |
 | krm-functions-sdk fn | `go/fn/` | `go/fn/v1.2.0` |
 | catalog function | `functions/go/<name>/` | `functions/go/<name>/v0.3.1` |
+| porch api | `api/` | `api/v1.0.3` |
+| porch root | `.` | `v1.6.3` |
 
 A module's tag points at a commit where that module's `go.mod` requires its dependencies
 at tagged versions.
@@ -304,7 +308,8 @@ not to the repository.
 
 ## Enforcement
 
-The release process enforces this policy.
+The release process enforces this policy. The release process is documented in
+[RELEASING.md](RELEASING.md).
 
 ## Compatibility with Kubernetes
 
