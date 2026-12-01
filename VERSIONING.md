@@ -247,8 +247,6 @@ tags remain in place because published tags are not moved or deleted.
 - `api/vX.Y.Z` is the porch API module.
 - `vX.Y.Z` is the porch root module.
 
-The release process is described in `RELEASING.md`.
-
 Porch tags from earlier version lines, such as `v3.x.y` and `v4.x.y`, remain in place
 because published tags are not moved or deleted. No new tags are created on those
 lines.
@@ -308,8 +306,7 @@ not to the repository.
 
 ## Enforcement
 
-The release process enforces this policy. The release process is documented in
-[RELEASING.md](RELEASING.md).
+The release process enforces this policy.
 
 ## Compatibility with Kubernetes
 
