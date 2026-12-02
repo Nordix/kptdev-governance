@@ -234,6 +234,15 @@ The two modules are lock-step (see [Multi-Module Repositories](#multi-module-rep
 Earlier porch version lines, such as `v3.x.y` and `v4.x.y`, are not used for new
 releases.
 
+## Tag Age and Retired Lines
+
+Any tag created before 1 March 2026 MUST be ignored, as those tags predate this policy.
+Ignored tags are not deleted or moved. They do not count when determining the latest
+version, the `stable` target, or the floating tags (`vX.Y`, `vX`).
+
+Retired version lines, including porch's `v3.x.y` and `v4.x.y`, are not used for new
+releases, even if they have tags created on or after 1 March 2026.
+
 ## Go Module Tags
 
 Each published Go module is tagged with the prefix that matches its directory, and
