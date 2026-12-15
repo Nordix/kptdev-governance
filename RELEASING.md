@@ -26,7 +26,7 @@ graph BT
     porch --> porchapi
 ```
 
-This document describes how the kpt project releases its repositories. It is currently a work-in-progress, based on ongoing discussions in the kpt development team. The versioning rules it applies are in [VERSIONING.md](VERSIONING.md). If the two disagree, VERSIONING.md wins and this document should be fixed.
+This document describes how the kpt project releases its modules. It is currently a work-in-progress, based on ongoing discussions in the kpt development team. The versioning rules it applies are in [VERSIONING.md](VERSIONING.md). If the two disagree, VERSIONING.md wins and this document should be fixed.
 
 ### Semantic Versioning
 
@@ -39,10 +39,8 @@ Core maintainers take turns triaging the issue queue (week on, week off). The re
 
 #### Issue tagging
 * Bug, feature, question/support, documentation
-* Simple fixes tagged as “good first issue”
-* Good idea but not prioritised: “help wanted”
 
-#### Addressing / channeling questions/support
+#### Addressing / channeling questions / support
 * We expect discussion, so features, bugs can be tagged as “question” until a full understanding of the need is achieved
 
 #### Allocating bugs to releases
@@ -128,7 +126,7 @@ Any release may be preceded by pre-releases, using the form `vX.Y.Z-pre.<N>` as 
 
 A pre-release:
 
-* publishes its own immutable tag and never moves `stable`, `latest`, or the floating tags
+* publishes its own immutable tag and moves `latest` to that pre-release, but never moves `stable` or the floating tags
 * MAY require a pre-release of a project module, so that a candidate set can be tested together
 * MUST NOT require a pseudo-version of a project module
 
@@ -166,7 +164,7 @@ This is the process to follow by hand until the automated release is trusted. It
 6. Tag each module's commit on `main` with its prefixed tag. Push all tags in one `git push` so they are published together.
 7. Generate release notes scoped to each module's directory. For `kpt/api`, use `scripts/generate-folder-release-notes.sh --folder api --new-tag api/vX.Y.Z`.
 8. Create the GitHub Release for each tag, attach the signed archives, and paste the release notes.
-9. Update floating tags and `stable` only for container images and binaries, and only when the release is not a pre-release.
+9. Update floating tags and `stable` only for container images, and only when the release is not a pre-release.
 10. Record the release in the release issue and close it.
 
 Release archives are signed with the release maintainer's GPG key, following the OpenTelemetry practice. Build provenance is attested by the existing provenance workflow. Confirm the exact workflow and signing steps against the kpt repo before relying on this.

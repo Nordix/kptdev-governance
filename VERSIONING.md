@@ -15,8 +15,9 @@ increases by one for each successive pre-release, starting at `1` (matching the
 pattern `v1.2.3-pre.[0-9]+`). For example: `v1.2.3-pre.1`, `v1.2.3-pre.2`.
 
 `-pre.<N>` is the single, canonical identifier the kpt project uses to mark a
-pre-release. A pre-release publishes its own tag, and never moves the `stable`,
-`latest`, or floating tags (see [Release Tag Conventions](#release-tag-conventions)).
+pre-release. A pre-release publishes its own tag, and moves the `latest` tag to that
+pre-release. It never moves the `stable` or floating tags (see
+[Release Tag Conventions](#release-tag-conventions)).
 
 ## Floating Tags
 
@@ -30,14 +31,15 @@ We support abbreviated SemVer tags as floating tags:
   For example, `v1` initially points to `v1.2.0`. After `v1.3.0` is released,
   `v1` is updated to point to `v1.3.0`.
 
-Floating tags apply to container images and CLI binaries, and track only
-non-prerelease releases. Go modules use fully specified versions only and do not
+Floating tags apply to container images only, and track only non-prerelease
+releases. CLI binaries do not use floating tags. Go modules use fully specified versions only and do not
 use floating tags.
 
 ## Latest Tag
 
 The `latest` tag is supported on all container images and points to the most
-recent development build. It is updated on every merge to the `main` branch.
+recent development build. It is updated on every merge to the `main` branch and
+on every pre-release.
 The `latest` tag provides no compatibility or stability guarantee and should
 only be used for testing and development, never in production environments.
 
